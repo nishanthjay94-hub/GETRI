@@ -1,0 +1,164 @@
+/ * BULK COLLECT  */ 
+
+
+
+DECLARE
+    TYPE t_emp_name IS TABLE OF
+        HR.EMPLOYEES.FIRST_NAME%TYPE;
+
+    TYPE t_emp_salary IS TABLE OF
+        HR.EMPLOYEES.SALARY%TYPE;
+
+    v_names t_emp_name;
+    v_salaries t_emp_salary;
+
+BEGIN
+
+    SELECT FIRST_NAME, SALARY
+    BULK COLLECT INTO v_names, v_salaries
+    FROM HR.EMPLOYEES;
+
+    FOR i IN 1..v_names.COUNT LOOP
+
+        DBMS_OUTPUT.PUT_LINE(
+            v_names(i) || ' - ' || v_salaries(i)
+        );
+
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Total Employees: ' || v_names.COUNT
+    );
+
+END;
+/
+
+Example 2 – BULK COLLECT with WHERE condition
+Business scenario: HR wants to retrieve employees earning more than 10,000.
+
+DECLARE
+    TYPE t_emp_id IS TABLE OF
+        HR.EMPLOYEES.EMPLOYEE_ID%TYPE;
+
+    TYPE t_salary IS TABLE OF
+        HR.EMPLOYEES.SALARY%TYPE;
+
+    v_ids t_emp_id;
+    v_salaries t_salary;
+
+BEGIN
+
+    SELECT EMPLOYEE_ID, SALARY
+    BULK COLLECT INTO v_ids, v_salaries
+    FROM HR.EMPLOYEES
+    WHERE SALARY > 10000;
+
+    FOR i IN 1..v_ids.COUNT LOOP
+
+        DBMS_OUTPUT.PUT_LINE(
+            'Employee ID: ' || v_ids(i) ||
+            ' Salary: ' || v_salaries(i)
+        );
+
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Employees found: ' || v_ids.COUNT
+    );
+
+END;
+/
+
+Example 3 – BULK COLLECT with LIMIT
+Explain the problem:
+Imagine an organization has 5 lakh employees.
+If we retrieve all records into memory at once, it can consume significant PGA memory.
+Instead, we retrieve records in batches using LIMIT.
+Business scenario: Process employee records in batches of 100.
+
+DECLARE
+
+    CURSOR c_emp IS
+        SELECT EMPLOYEE_ID,
+               FIRST_NAME,
+               SALARY
+        FROM HR.EMPLOYEES;
+
+    TYPE t_emp IS TABLE OF c_emp%ROWTYPE;
+
+    v_employees t_emp;
+
+BEGIN
+
+    OPEN c_emp;
+
+    LOOP
+
+        FETCH c_emp
+        BULK COLLECT INTO v_employees
+        LIMIT 100;
+
+        EXIT WHEN v_employees.COUNT = 0;
+
+        FOR i IN 1..v_employees.COUNT LOOP
+
+            DBMS_OUTPUT.PUT_LINE(
+                v_employees(i).EMPLOYEE_ID ||
+                ' - ' ||
+                v_employees(i).FIRST_NAME ||
+                ' - ' ||
+                v_employees(i).SALARY
+            );
+
+        END LOOP;
+
+        DBMS_OUTPUT.PUT_LINE('Batch processed');
+
+    END LOOP;
+
+    CLOSE c_emp;
+
+END;
+/
+
+Example 4 – FORALL: Bulk UPDATE
+Now introduce FORALL.
+
+Exp
+BULK COLLECT retrieves multiple records.
+FORALL performs DML operations using collection elements in batches.
+Business scenario: HR wants to increase the salary of employees 
+belonging to department 60 by 5%.
+For demonstration, 
+
+DECLARE
+
+    TYPE t_emp_ids IS TABLE OF
+        HR.EMPLOYEES.EMPLOYEE_ID%TYPE;
+
+    v_ids t_emp_ids;
+
+BEGIN
+
+    SELECT EMPLOYEE_ID
+    BULK COLLECT INTO v_ids
+    FROM HR.EMPLOYEES
+    WHERE DEPARTMENT_ID = 60;
+
+    FORALL i IN 1..v_ids.COUNT
+
+        UPDATE HR.EMPLOYEES
+        SET SALARY = SALARY
+        WHERE EMPLOYEE_ID = v_ids(i);
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Employees processed: ' || SQL%ROWCOUNT
+    );
+
+    ROLLBACK;
+
+END;
+/
+
+
+
