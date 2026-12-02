@@ -1,0 +1,100 @@
+PL/SQL Practical Assignment – Employee Management System
+Platform: Oracle FreeSQL | Tables: HR.EMPLOYEES, HR.DEPARTMENTS
+Task 1: Employee Search and Details
+Difficulty: Easy
+Business requirement: HR wants a system to search for an employee using their Employee ID and display their complete details.
+
+Implementation requirements:
+1. Create a stored procedure named SEARCH_EMPLOYEE.
+2. Accept Employee ID as an IN parameter.
+3. Retrieve employee first name, last name, salary, hire date, job ID and department ID.
+4. Display all retrieved information using DBMS_OUTPUT.
+5. Handle the situation where the employee ID does not exist.
+6. Handle unexpected exceptions.
+Test cases:
+- Search for employee ID 100.
+- Search for employee ID 9999.
+Concepts expected: Stored procedure, IN parameter, SELECT INTO, exception handling.
+Task 2: Employee Bonus Calculation
+Difficulty: Easy–Medium
+Business requirement: HR wants to calculate bonuses based on employee salary.
+
+Bonus rules:
+Monthly salary	Bonus
+Greater than or equal to 20,000	20%
+10,000 to 19,999	15%
+Below 10,000	10%
+
+Implementation requirements:
+1. Create a function named CALCULATE_BONUS.
+2. Accept employee salary as an input parameter.
+3. Calculate the bonus based on the above rules.
+4. Return the calculated bonus.
+5. Reject NULL or negative salary values with a custom exception.
+6. Create a procedure named DISPLAY_EMPLOYEE_BONUS that accepts Employee ID, retrieves the employee salary and calls the bonus function.
+7. Display salary, bonus and total salary.
+Test cases:
+- Employee ID 100.
+- Employee ID 101.
+- Directly test the function with salary 25000.
+Concepts expected: Functions, procedures, IF/ELSIF, reusable programming, custom exceptions.
+Task 3: Employee Salary Update with Validation
+Difficulty: Medium
+Business requirement: HR administrators need to update employee salaries while following company salary revision policies.
+
+Business rules:
+- Employee must exist.
+- New salary must be greater than zero.
+- Salary increment cannot exceed 25% of the existing salary.
+- Employees belonging to department 90 cannot receive salary revisions through this process.
+Implementation requirements:
+1. Create a procedure named UPDATE_EMPLOYEE_SALARY.
+2. Accept Employee ID and new salary as IN parameters.
+3. Retrieve the employee's current salary and department.
+4. Validate all business rules.
+5. Update the employee salary only if all validations pass.
+6. Display old salary and new salary.
+7. Handle invalid employee IDs and other exceptions.
+Test cases:
+- Employee ID 100, with a valid salary increase.
+- Employee ID 100, with an increase exceeding 25%.
+- Employee ID 9999.
+- Employee ID 100, with a negative salary.
+Concepts expected: Stored procedures, UPDATE, validation, IF conditions, exceptions, transaction management.
+Task 4: Employee Transfer Between Departments
+Difficulty: Medium
+Business requirement: HR wants to transfer employees from one department to another.
+
+Implementation requirements:
+1. Create a procedure named TRANSFER_EMPLOYEE.
+2. Accept Employee ID and destination Department ID as IN parameters.
+3. Validate that the employee exists.
+4. Validate that the destination department exists in HR.DEPARTMENTS.
+5. Check whether the employee already belongs to the destination department.
+6. Retrieve and display the old department and new department names.
+7. Update the employee's department only when all validations pass.
+8. Handle exceptions appropriately.
+Test cases:
+- Transfer employee 100 to department 60.
+- Transfer employee 100 to a non-existing department 999.
+- Transfer employee 100 to their existing department.
+- Transfer a non-existing employee.
+Concepts expected: Procedures, joins or multiple SELECT statements, validation, UPDATE, exception handling.
+Task 5: Department-wise Employee Salary Report
+Difficulty: Medium–Advanced
+Business requirement: Management wants a report for every department containing employee details and salary statistics.
+
+Implementation requirements:
+1. Create a procedure named GENERATE_DEPARTMENT_REPORT.
+2. Use a cursor to retrieve departments from HR.DEPARTMENTS.
+3. For each department, retrieve employees from HR.EMPLOYEES.
+4. Display:
+   - Department ID and department name.
+   - Employee ID and employee name.
+   - Employee salary.
+   - Total employees in that department.
+   - Average salary.
+   - Highest salary.
+   - Lowest salary.
+5. Display departments that do not have any employees.
+6. Handle exceptions appropriately.
