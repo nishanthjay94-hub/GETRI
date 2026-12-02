@@ -1,0 +1,244 @@
+IN parameter examples
+An IN parameter is used to pass values into a stored procedure. The procedure can read it but cannot assign a new value to it.
+Example 1: Display employee details
+Create the procedure:
+
+CREATE OR REPLACE PROCEDURE get_employee_details
+(
+    p_emp_id IN NUMBER
+)
+AS
+    v_name HR.EMPLOYEES.FIRST_NAME%TYPE;
+    v_salary HR.EMPLOYEES.SALARY%TYPE;
+    v_department HR.EMPLOYEES.DEPARTMENT_ID%TYPE;
+BEGIN
+    SELECT FIRST_NAME, SALARY, DEPARTMENT_ID
+    INTO v_name, v_salary, v_department
+    FROM HR.EMPLOYEES
+    WHERE EMPLOYEE_ID = p_emp_id;
+
+    DBMS_OUTPUT.PUT_LINE('Employee Name: ' || v_name);
+    DBMS_OUTPUT.PUT_LINE('Salary: ' || v_salary);
+    DBMS_OUTPUT.PUT_LINE('Department: ' || v_department);
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Employee not found');
+
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE(SQLERRM);
+END;
+
+BEGIN
+    get_employee_details(100);
+END;
+
+Example 2: Calculate annual salary
+
+CREATE OR REPLACE PROCEDURE calculate_annual_salary
+(
+    p_monthly_salary IN NUMBER
+)
+AS
+    v_annual_salary NUMBER;
+BEGIN
+    v_annual_salary := p_monthly_salary * 12;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Monthly Salary: ' || p_monthly_salary
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Annual Salary: ' || v_annual_salary
+    );
+END;
+
+BEGIN
+    calculate_annual_salary(50000);
+END;
+
+
+Example 3: Department-wise employee count
+
+CREATE OR REPLACE PROCEDURE count_department_employees
+(
+    p_dept_id IN NUMBER
+)
+AS
+    v_count NUMBER;
+BEGIN
+    SELECT COUNT(*)
+    INTO v_count
+    FROM HR.EMPLOYEES
+    WHERE DEPARTMENT_ID = p_dept_id;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Department ID: ' || p_dept_id
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Employee Count: ' || v_count
+    );
+END;
+
+BEGIN
+    count_department_employees(60);
+END;
+
+2. OUT PARAMETER
+
+CREATE OR REPLACE PROCEDURE get_employee_salary
+(
+    p_emp_id IN NUMBER,
+    p_salary OUT NUMBER
+)
+AS
+BEGIN
+    SELECT SALARY
+    INTO p_salary
+    FROM HR.EMPLOYEES
+    WHERE EMPLOYEE_ID = p_emp_id;
+END;
+
+DECLARE
+    v_salary NUMBER;
+BEGIN
+    get_employee_salary(100, v_salary);
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Employee Salary: ' || v_salary
+    );
+END;
+
+Example 5: Return employee name and salary
+A procedure can have multiple OUT parameters.
+
+CREATE OR REPLACE PROCEDURE get_employee_info
+(
+    p_emp_id IN NUMBER,
+    p_name OUT VARCHAR2,
+    p_salary OUT NUMBER
+)
+AS
+BEGIN
+    SELECT FIRST_NAME, SALARY
+    INTO p_name, p_salary
+    FROM HR.EMPLOYEES
+    WHERE EMPLOYEE_ID = p_emp_id;
+END;
+
+DECLARE
+    v_name VARCHAR2(100);
+    v_salary NUMBER;
+BEGIN
+    get_employee_info(
+        100,
+        v_name,
+        v_salary
+    );
+
+    DBMS_OUTPUT.PUT_LINE('Name: ' || v_name);
+    DBMS_OUTPUT.PUT_LINE('Salary: ' || v_salary);
+END;
+
+IN OUT parameter examples
+
+Example 7: Increase salary by 10%
+
+CREATE OR REPLACE PROCEDURE increase_salary
+(
+    p_salary IN OUT NUMBER
+)
+AS
+BEGIN
+    p_salary := p_salary + (p_salary * 0.10);
+END;
+
+DECLARE
+    v_salary NUMBER := 50000;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE(
+        'Before Increment: ' || v_salary
+    );
+
+    increase_salary(v_salary);
+
+    DBMS_OUTPUT.PUT_LINE(
+        'After Increment: ' || v_salary
+    );
+END;
+
+EXPECTED O/P
+Before Increment: 50000
+After Increment: 55000
+
+Example : Calculate bonus and update the salary variable
+
+CREATE OR REPLACE PROCEDURE calculate_employee_bonus
+(
+    p_salary IN OUT NUMBER,
+    p_bonus_percentage IN NUMBER
+)
+AS
+BEGIN
+    p_salary := p_salary +
+                (p_salary * p_bonus_percentage / 100);
+END;
+
+CALLING IT...........
+
+DECLARE
+    v_salary NUMBER := 60000;
+BEGIN
+    calculate_employee_bonus(v_salary, 15);
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Salary after Bonus: ' || v_salary
+    );
+END;
+
+COMBINATION
+
+CREATE OR REPLACE PROCEDURE salary_calculation
+(
+    p_emp_id IN NUMBER,
+    p_salary IN OUT NUMBER,
+    p_annual_salary OUT NUMBER
+)
+AS
+BEGIN
+    p_salary := p_salary + (p_salary * 0.10);
+
+    p_annual_salary := p_salary * 12;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Employee ID: ' || p_emp_id
+    );
+END;
+
+calling it......
+
+DECLARE
+    v_salary NUMBER := 50000;
+    v_annual NUMBER;
+BEGIN
+    salary_calculation(
+        100,
+        v_salary,
+        v_annual
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Revised Monthly Salary: ' || v_salary
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Annual Salary: ' || v_annual
+    );
+END;
+
+expected o/p
+
+Employee ID: 100
+Revised Monthly Salary: 55000
+Annual Salary: 660000
