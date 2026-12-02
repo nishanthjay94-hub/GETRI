@@ -1,0 +1,97 @@
+Example 1: BEFORE UPDATE trigger
+Scenario: Whenever an employees salary is updated, display the old and new salary.
+
+create table employees as select * from HR.EMPLOYEES
+
+CREATE OR REPLACE TRIGGER trg_emp_salary
+BEFORE UPDATE OF SALARY
+ON EMPLOYEES
+FOR EACH ROW
+BEGIN
+    DBMS_OUTPUT.PUT_LINE(
+        'Employee ID: ' || :OLD.EMPLOYEE_ID
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Old Salary: ' || :OLD.SALARY
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'New Salary: ' || :NEW.SALARY
+    );
+END;
+
+UPDATE EMPLOYEES
+SET SALARY = SALARY + 102
+WHERE EMPLOYEE_ID = 100;
+
+ROLLBACK;
+
+Example 2: BEFORE INSERT trigger
+Scenario: Prevent an employee from being inserted with a negative salary.
+
+CREATE OR REPLACE TRIGGER trg_check_salary
+BEFORE INSERT ON EMPLOYEES
+FOR EACH ROW
+BEGIN
+    IF :NEW.SALARY < 0 THEN
+        RAISE_APPLICATION_ERROR(
+            -20001,
+            'Salary cannot be negative'
+        );
+    END IF;
+END;
+
+INSERT INTO EMPLOYEES
+(
+    EMPLOYEE_ID,
+    FIRST_NAME,
+    LAST_NAME,
+    EMAIL,
+    HIRE_DATE,
+    JOB_ID,
+    SALARY
+)
+VALUES
+(
+    999,
+    'TEST',
+    'USER',
+    'TEST999',
+    SYSDATE,
+    'IT_PROG',
+    -5000
+);
+
+Example 3: AFTER DELETE trigger
+Scenario: Display employee information when a record is deleted.
+
+CREATE OR REPLACE TRIGGER trg_emp_delete
+AFTER DELETE
+ON HR.EMPLOYEES
+FOR EACH ROW
+BEGIN
+    DBMS_OUTPUT.PUT_LINE(
+        'Deleted Employee: ' || :OLD.FIRST_NAME
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Employee ID: ' || :OLD.EMPLOYEE_ID
+    );
+END;
+
+
+before delete TRIGGER
+
+CREATE OR REPLACE TRIGGER trg_prevent_employee_delete
+BEFORE DELETE ON EMPLOYEES
+FOR EACH ROW
+BEGIN
+    RAISE_APPLICATION_ERROR(
+        -20002,
+        'Deletion of employee records is not allowed!'
+    );
+END;
+
+DELETE FROM HR.EMPLOYEES
+WHERE EMPLOYEE_ID = 100;
