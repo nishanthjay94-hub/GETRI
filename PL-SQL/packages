@@ -1,0 +1,191 @@
+/*
+
+1. Display employee details.
+2. Calculate annual salary.
+3. Calculate salary increment.
+4. Count employees in a department.
+5. Generate a department-wise employee report.
+We will use only existing HR tables and will not insert, update or delete actual employee records.
+1. Create the package specification
+The specification is the public interface. It tells users which procedures and functions are available.
+
+*/
+
+create table departments as select * from HR.departments;
+
+CREATE OR REPLACE PACKAGE employee_management_pkg AS
+
+    -- Display employee details
+    PROCEDURE display_employee(
+        p_emp_id IN NUMBER
+    );
+
+    -- Calculate annual salary
+    FUNCTION get_annual_salary(
+        p_emp_id IN NUMBER
+    ) RETURN NUMBER;
+
+    -- Calculate salary after increment
+    FUNCTION calculate_increment(
+        p_salary IN NUMBER,
+        p_percentage IN NUMBER
+    ) RETURN NUMBER;
+
+    -- Count employees in a department
+    FUNCTION get_department_employee_count(
+        p_dept_id IN NUMBER
+    ) RETURN NUMBER;
+
+    -- Generate department employee report
+    PROCEDURE department_report(
+        p_dept_id IN NUMBER
+    );
+
+END employee_management_pkg;
+
+2. Create the package body
+The package body contains the 
+actual implementation of the procedures and functions declared in the specification.
+
+
+CREATE OR REPLACE PACKAGE BODY employee_management_pkg AS
+
+    -- 1. Display employee details
+    PROCEDURE display_employee(
+        p_emp_id IN NUMBER
+    )
+    IS
+        v_name EMPLOYEES.FIRST_NAME%TYPE;
+        v_salary EMPLOYEES.SALARY%TYPE;
+        v_dept_id EMPLOYEES.DEPARTMENT_ID%TYPE;
+    BEGIN
+        SELECT FIRST_NAME, SALARY, DEPARTMENT_ID
+        INTO v_name, v_salary, v_dept_id
+        FROM EMPLOYEES
+        WHERE EMPLOYEE_ID = p_emp_id;
+
+        DBMS_OUTPUT.PUT_LINE('Employee ID: ' || p_emp_id);
+        DBMS_OUTPUT.PUT_LINE('Name: ' || v_name);
+        DBMS_OUTPUT.PUT_LINE('Salary: ' || v_salary);
+        DBMS_OUTPUT.PUT_LINE('Department ID: ' || v_dept_id);
+
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            DBMS_OUTPUT.PUT_LINE('Employee not found.');
+    END display_employee;
+
+
+    -- 2. Calculate annual salary
+    FUNCTION get_annual_salary(
+        p_emp_id IN NUMBER
+    ) RETURN NUMBER
+    IS
+        v_salary NUMBER;
+    BEGIN
+        SELECT SALARY
+        INTO v_salary
+        FROM EMPLOYEES
+        WHERE EMPLOYEE_ID = p_emp_id;
+
+        RETURN v_salary * 12;
+
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RETURN 0;
+    END get_annual_salary;
+
+
+    -- 3. Calculate salary after increment
+    FUNCTION calculate_increment(
+        p_salary IN NUMBER,
+        p_percentage IN NUMBER
+    ) RETURN NUMBER
+    IS
+    BEGIN
+        RETURN p_salary + (p_salary * p_percentage / 100);
+    END calculate_increment;
+
+
+    -- 4. Count employees in a department
+    FUNCTION get_department_employee_count(
+        p_dept_id IN NUMBER
+    ) RETURN NUMBER
+    IS
+        v_count NUMBER;
+    BEGIN
+        SELECT COUNT(*)
+        INTO v_count
+        FROM EMPLOYEES
+        WHERE DEPARTMENT_ID = p_dept_id;
+
+        RETURN v_count;
+    END get_department_employee_count;
+
+
+    -- 5. Generate department employee report
+    PROCEDURE department_report(
+        p_dept_id IN NUMBER
+    )
+    IS
+        v_dept_name DEPARTMENTS.DEPARTMENT_NAME%TYPE;
+
+        CURSOR c_employees IS
+            SELECT EMPLOYEE_ID, FIRST_NAME, SALARY
+            FROM EMPLOYEES
+            WHERE DEPARTMENT_ID = p_dept_id
+            ORDER BY SALARY DESC;
+
+    BEGIN
+        SELECT DEPARTMENT_NAME
+        INTO v_dept_name
+        FROM DEPARTMENTS
+        WHERE DEPARTMENT_ID = p_dept_id;
+
+        DBMS_OUTPUT.PUT_LINE('Department: ' || v_dept_name);
+        DBMS_OUTPUT.PUT_LINE('--------------------------------');
+
+        FOR emp IN c_employees
+        LOOP
+            DBMS_OUTPUT.PUT_LINE(
+                'ID: ' || emp.EMPLOYEE_ID ||
+                ' | Name: ' || emp.FIRST_NAME ||
+                ' | Salary: ' || emp.SALARY
+            );
+        END LOOP;
+
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            DBMS_OUTPUT.PUT_LINE('Department not found.');
+    END department_report;
+
+END employee_management_pkg;
+
+3. Execute and test each operation
+
+BEGIN
+    employee_management_pkg.display_employee(100);
+END;
+
+BEGIN
+    DBMS_OUTPUT.PUT_LINE(
+        'Annual Salary: ' ||
+        employee_management_pkg.get_annual_salary(100)
+    );
+END;
+
+BEGIN
+    DBMS_OUTPUT.PUT_LINE(
+        'New Salary: ' ||
+        employee_management_pkg.calculate_increment(50000, 15)
+    );
+END;
+
+calling package directly to sql
+
+SELECT
+    EMPLOYEE_ID,
+    FIRST_NAME,
+    SALARY,
+    employee_management_pkg.get_annual_salary(EMPLOYEE_ID)
+        AS ANNUAL_SALARY
+FROM HR.EMPLOYEES;
