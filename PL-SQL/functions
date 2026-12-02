@@ -1,0 +1,135 @@
+Calculate annual salary using employee ID
+
+create table employees as select * from HR.EMPLOYEES;
+
+CREATE OR REPLACE FUNCTION get_annual_salary
+(
+    p_emp_id IN NUMBER
+)
+RETURN NUMBER
+AS
+    v_salary NUMBER;
+BEGIN
+    SELECT SALARY
+    INTO v_salary
+    FROM EMPLOYEES
+    WHERE EMPLOYEE_ID = p_emp_id;
+
+    RETURN v_salary * 12;
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN 0;
+END;
+
+DECLARE
+    v_annual_salary NUMBER;
+BEGIN
+    v_annual_salary := get_annual_salary(100);
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Annual Salary: ' || v_annual_salary
+    );
+END;
+
+#Get employee name using employee ID
+
+CREATE OR REPLACE FUNCTION get_employee_name
+(
+    p_emp_id IN NUMBER
+)
+RETURN VARCHAR2
+AS
+    v_name HR.EMPLOYEES.FIRST_NAME%TYPE;
+BEGIN
+    SELECT FIRST_NAME
+    INTO v_name
+    FROM HR.EMPLOYEES
+    WHERE EMPLOYEE_ID = p_emp_id;
+
+    RETURN v_name;
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN 'EMPLOYEE NOT FOUND';
+END;
+
+#calling it 
+BEGIN
+    DBMS_OUTPUT.PUT_LINE(get_employee_name(100));
+END;
+
+#Using functions directly inside SQL queries
+
+CREATE OR REPLACE FUNCTION salary_category
+(
+    p_salary IN NUMBER
+)
+RETURN VARCHAR2
+AS
+BEGIN
+    IF p_salary >= 15000 THEN
+        RETURN 'HIGH';
+
+    ELSIF p_salary >= 8000 THEN
+        RETURN 'MEDIUM';
+
+    ELSE
+        RETURN 'LOW';
+    END IF;
+END;
+
+SELECT
+    EMPLOYEE_ID,
+    FIRST_NAME,
+    SALARY,
+    salary_category(SALARY) AS SALARY_CATEGORY
+FROM HR.EMPLOYEES;
+
+
+Procedure calling a salary function
+
+CREATE OR REPLACE FUNCTION get_annual_salary
+(
+    p_emp_id IN NUMBER
+)
+RETURN NUMBER
+AS
+    v_salary NUMBER;
+BEGIN
+    SELECT SALARY
+    INTO v_salary
+    FROM HR.EMPLOYEES
+    WHERE EMPLOYEE_ID = p_emp_id;
+
+    RETURN v_salary * 12;
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN 0;
+END;
+
+Procedure
+CREATE OR REPLACE PROCEDURE display_annual_salary
+(
+    p_emp_id IN NUMBER
+)
+AS
+    v_annual_salary NUMBER;
+BEGIN
+    v_annual_salary := get_annual_salary(p_emp_id);
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Employee ID: ' || p_emp_id
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Annual Salary: ' || v_annual_salary
+    );
+END;
+
+CALLING IT
+
+BEGIN
+    display_annual_salary(100);
+END;
